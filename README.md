@@ -1,22 +1,33 @@
-# 重装 Windows 后的运行环境推荐清单
+# Windows 装机与优化笔记（运行库 / 微星 B760M 驱动 / Win11 LTSC 优化）
 
-先给结论：**绝大多数电脑装好下面这 4 类，就能解决 90% 的“缺少 xxx.dll / 应用无法启动”问题**：
-
-1. **VC++ 2015–2022 Redistributable x64**
-2. **VC++ 2015–2022 Redistributable x86**（64 位系统也建议装）
-3. **.NET Desktop Runtime 10（LTS）+ .NET Desktop Runtime 8（兼容旧软件）**
-4. **DirectX End-User Runtime**（玩游戏或老软件时必装）
+> 个人装机笔记整理，最后更新：2026-12-28。文中版本号、下载链接和设置项名称可能随官方更新或系统版本不同而变化，请以本机实际情况和官方页面为准；运行管理员命令前请确认用途。
+>
+> 目录：
+> - [一、重装 Windows 后的运行环境推荐清单](#一重装-windows-后的运行环境推荐清单)
+> - [二、微星 PRO B760M-A DDR4 II 新装机：BIOS、驱动与工具软件清单](#二微星-pro-b760m-a-ddr4-ii-新装机bios驱动与工具软件清单)
+> - [三、Windows 11 LTSC 新系统优化设置清单](#三windows-11-ltsc-新系统优化设置清单)
 
 ---
 
-## 一、必装运行库（几乎所有 Windows 10/11）
+# 一、重装 Windows 后的运行环境推荐清单
+
+> 先给结论：**普通用户/游戏玩家装好下面这几类，就能解决绝大多数“缺少 xxx.dll / 应用无法启动”问题**：
+
+1. **VC++ 2015–2022 Redistributable x64**
+2. **VC++ 2015–2022 Redistributable x86**（64 位系统也建议装）
+3. **DirectX End-User Runtime**（玩游戏或老软件时装）
+4. **.NET Desktop Runtime 10（LTS）**（推荐装；.NET 8 等旧主版本按软件提示再装）
+
+---
+
+## 一、核心运行库（VC++ 建议必装，.NET / DirectX 按需）
 
 | 运行环境 | 作用 / 何时需要 | 官方下载地址 |
 |---|---|---|
 | **Microsoft Visual C++ 2015–2022 Redistributable (x64)** | 绝大多数 C/C++ 桌面程序和游戏依赖；解决 `VCRUNTIME140.dll`、`MSVCP140.dll` 缺失 | [vc_redist.x64.exe](https://aka.ms/vs/17/release/vc_redist.x64.exe) ｜ [微软官方说明](https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist) |
 | **Microsoft Visual C++ 2015–2022 Redistributable (x86)** | 32 位程序使用；64 位 Windows 上同样有大量 32 位软件和游戏 | [vc_redist.x86.exe](https://aka.ms/vs/17/release/vc_redist.x86.exe) |
-| **.NET Desktop Runtime 10（LTS）** | 运行 WPF / WinForms 桌面程序；当前长期支持版本 | [.NET 10 官方下载页](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)（选 Windows x64 的 **.NET Desktop Runtime**） |
-| **.NET Desktop Runtime 8** | 很多现有软件仍以 .NET 8 为目标，一并安装可避免启动时提示下载运行时 | [.NET 8 官方下载页](https://dotnet.microsoft.com/zh-cn/download/dotnet/8.0) |
+| **.NET Desktop Runtime 10（LTS）** | 运行 WPF / WinForms 桌面程序；当前长期支持版本，推荐安装，未提示缺失也可先不装 | [.NET 10 官方下载页](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)（选 Windows x64 的 **.NET Desktop Runtime**） |
+| **.NET Desktop Runtime 8** | 部分现有软件仍以 .NET 8 为目标；按需安装，软件未提示缺 .NET 8 可不装 | [.NET 8 官方下载页](https://dotnet.microsoft.com/zh-cn/download/dotnet/8.0) |
 | **Microsoft .NET Framework 4.8.1** | 老式 .NET Framework 程序；Windows 11 和新版 Windows 10 通常已内置，缺失时才装 | [.NET Framework 官方下载](https://dotnet.microsoft.com/zh-cn/download/dotnet-framework) |
 | **Microsoft Edge WebView2 Runtime** | 大量桌面软件的内嵌网页、登录窗口依赖它；Windows 11 一般已自带 | [WebView2 官方下载页](https://developer.microsoft.com/zh-cn/microsoft-edge/webview2/) |
 | **DirectX End-User Runtime** | 玩老游戏，或提示缺少 `d3dx9_43.dll`、`XINPUT1_3.dll`；DirectX 12 已随系统自带，此包只补旧版 DX9/10/11 组件 | [dxwebsetup.exe 在线安装器](https://www.microsoft.com/zh-cn/download/details.aspx?id=35) ｜ [离线完整包](https://www.microsoft.com/zh-cn/download/details.aspx?id=8109) |
@@ -76,7 +87,7 @@ VC++ 2005/2008 很少单独需要，通常是某个老软件或老游戏自带�
 
 ## 四、一键安装脚本（winget）
 
-Windows 10 1809+ / Windows 11 自带 `winget`（App Installer）。打开 PowerShell，逐段运行：
+`winget` 来自 App Installer：多数 Windows 11 镜像自带，但 **LTSC、部分 Windows 10 1809+ 或精简镜像可能没有**。先打开 PowerShell 运行 `winget --version` 检查；若提示找不到，先从 Microsoft Store / GitHub 安装新版 App Installer，或直接按上方官方链接手动下载，不要继续执行后面的 winget 命令。
 
 ```powershell
 # 检查 winget 是否可用
@@ -94,27 +105,33 @@ foreach ($id in $runtimeIds) {
         --accept-source-agreements --accept-package-agreements
 }
 
-# ---- 2. 常用工具（按需删减）----
+# ---- 2. 常用工具（按需选择，下面只列轻量常用项）----
 $toolIds = @(
     '7zip.7zip',
-    'VideoLAN.VLC',
-    'Google.Chrome',
-    'Mozilla.Firefox',
-    'Git.Git',
-    'Microsoft.PowerShell',
-    'Microsoft.WindowsTerminal',
-    'Microsoft.VisualStudioCode',
-    'OpenJS.NodeJS.LTS',
-    'Python.Python.3.14',
-    'EclipseAdoptium.Temurin.25.JDK'
+    'VideoLAN.VLC'
 )
 foreach ($id in $toolIds) {
     winget install --id $id --exact --source winget `
         --accept-source-agreements --accept-package-agreements
 }
+
+# ---- 3. 开发工具（普通办公/游戏机不需要，按需取消注释）----
+# $devToolIds = @(
+#     'Git.Git',
+#     'Microsoft.PowerShell',
+#     'Microsoft.WindowsTerminal',
+#     'Microsoft.VisualStudioCode',
+#     'OpenJS.NodeJS.LTS',
+#     'Python.Python.3.14',
+#     'EclipseAdoptium.Temurin.25.JDK'
+# )
+# foreach ($id in $devToolIds) {
+#     winget install --id $id --exact --source winget `
+#         --accept-source-agreements --accept-package-agreements
+# }
 ```
 
-> 如果某个 ID 提示找不到，用 `winget search 名称` 查看当前包 ID 后再安装。`DirectX`、`.NET Framework 3.5`、`VS Build Tools` 建议按上面官方页面/命令手动处理。
+> 如果某个 ID 提示找不到，用 `winget search 名称` 查看当前包 ID 后再安装（`Python.Python.3.14`、`EclipseAdoptium.Temurin.25.JDK` 等开发工具 ID 可能随源变化）。`DirectX`、`.NET Framework 3.5`、`VS Build Tools` 建议按上面官方页面/命令手动处理。浏览器按习惯只装一个即可，不必全装。
 
 ---
 
@@ -163,7 +180,7 @@ dxdiag
 - 不要一上来把所有历史 VC++ 版本全装一遍，先装 **2015–2022 x64/x86**；只有某个软件明确要求时再补旧版，避免无意义地增大攻击面和出现版本冲突。
 - 尽量从上面微软官方直链下载，不要从不明站点下载所谓“运行库合集/一键修复工具”。
 
-# 微星 PRO B760M-A DDR4 II 新装机：BIOS、驱动与工具软件清单
+# 二、微星 PRO B760M-A DDR4 II 新装机：BIOS、驱动与工具软件清单
 
 > 适用主板：MSI PRO B760M-A DDR4 II（MS-7D99，非 WIFI 版）
 > 数据来源：[微星官方支持页](https://www.msi.cn/Motherboard/PRO-B760M-A-DDR4-II/support)（查询日期：2026-12-25）
@@ -262,11 +279,13 @@ dxdiag
 
 *以上版本号与日期取自 2026-12-25 微星中国官网支持接口；官网后续若更新，以[支持页](https://www.msi.cn/Motherboard/PRO-B760M-A-DDR4-II/support)上选择 Windows 11 64 位后显示的为准。*
 
-# Windows 11 LTSC 新系统优化设置清单
+# 三、Windows 11 LTSC 新系统优化设置清单
 
 > 适用：Windows 11 Enterprise LTSC 2024（24H2 内核）新装系统，台式机办公 + 游戏 + 上网场景。普通 Windows 11 专业版/家庭版大部分设置通用，部分企业策略项家庭版没有。
 >
 > 原则：**只用系统自带设置，不装“优化大师/注册表清理/一键 debloat 脚本”**；LTSC 本身已经很干净，重点是关广告、关遥测、减后台、正确设电源/存储/游戏选项。
+>
+> 注：以下中文设置项名称和路径以 Windows 11 24H2 / LTSC 2024 为参考，不同小版本或精简镜像的菜单措辞/可用项可能略有差异，找不到的项目可跳过。
 
 ---
 
@@ -352,7 +371,7 @@ Checkpoint-Computer -Description "Win11 LTSC 新系统优化前" -RestorePointTy
 |---|---|
 | 电源模式 | 设置 → 系统 → 电源和电池 → 电源模式 → **最佳性能** |
 | 高性能计划 | 控制面板 → 电源选项 → 选择“**高性能**”（或管理员 PowerShell：`powercfg /setactive SCHEME_MIN`） |
-| 休眠/快速启动 | 不用休眠可管理员 PowerShell 执行 `powercfg /h off`：关闭休眠并省出约等于内存大小的 C 盘空间，同时关闭快速启动，避免个别驱动下关机/唤醒异常；需要快速启动就别关 |
+| 休眠/快速启动 | 不用休眠可管理员 PowerShell 执行 `powercfg /h off`：关闭休眠并删除 `C:\hiberfil.sys`，默认约可释放物理内存 40% 的空间（例如 16GB 内存约 6GB，具体以实际文件为准），同时关闭快速启动；需要快速启动就别关，或改用 `powercfg /h /type reduced` 只保留较小的快速启动文件 |
 | 动画效果 | 设置 → 辅助功能 → 视觉效果 → 关闭“动画效果” |
 | 透明效果 | 设置 → 个性化 → 颜色 → 关闭“透明效果” |
 | 高级视觉效果 | `Win + R` → `SystemPropertiesPerformance.exe`：选“调整为最佳性能”，再勾回“平滑屏幕字体边缘”“显示缩略图”“拖动时显示窗口内容”；按需保留其他项 |
@@ -399,7 +418,7 @@ fsutil behavior query DisableDeleteNotify
 | 显卡控制面板 | NVIDIA/AMD/Intel 控制面板 | 电源管理“优先最高性能”；竞技游戏可开低延迟模式 |
 | BIOS | 微星 B760 BIOS | 开启 XMP；显卡/CPU 支持时开 Re-Size BAR / Above 4G；CPU 风扇曲线按需调；保持 UEFI+GPT |
 
-> LTSC 没有 Microsoft Store 和 Xbox 应用，只玩 Steam/Epic/WeGame 不受影响；要玩 PC Game Pass/Xbox 游戏需额外装 Xbox 组件，比较折腾。
+> LTSC 镜像较精简，通常不带完整的 Microsoft Store / Xbox 游戏组件（不同版本、不同镜像可能有差异，以本机为准）；只玩 Steam/Epic/WeGame 不受影响；要玩 PC Game Pass/Xbox 游戏通常需另行补装 Store/Xbox 相关组件，比较折腾。
 
 ---
 
